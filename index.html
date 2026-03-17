@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QuickPass — Intelligence Platform</title>
+<style>
+/* ── TOKENS ── */
+:root {
+  --bg:#f7f5f0; --surface:#fff; --surface2:#f2f0eb; --surface3:#e8e5de;
+  --ink:#111118; --muted:#6b6960; --hint:#a09e97;
+  --border:rgba(0,0,0,.09); --border-md:rgba(0,0,0,.16);
+  --red:#c84b2f; --red-bg:#ffeae5;
+  --amber:#9a6800; --amber-bg:#fef3e5;
+  --green:#1a6640; --green-bg:#e5f2ea;
+  --blue:#185fa5; --blue-bg:#e6f1fb;
+  --purple:#534ab7; --purple-bg:#eeedfe;
+  --r-md:8px; --r-lg:12px; --r-xl:16px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#16161e; --surface:#1e1e28; --surface2:#26262f; --surface3:#30303a;
+    --ink:#f0ede8; --muted:#a09e97; --hint:#6b6960;
+    --border:rgba(255,255,255,.08); --border-md:rgba(255,255,255,.16);
+    --red:#f08070; --red-bg:#3a1a12;
+    --amber:#e8b83a; --amber-bg:#2e2200;
+    --green:#6ee7b7; --green-bg:#0a2e1e;
+    --blue:#60a5fa; --blue-bg:#0a1e3a;
+    --purple:#9f97f0; --purple-bg:#1e1a3a;
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.6;}
+
+/* ── HEADER ── */
+header{background:var(--surface);border-bottom:0.5px solid var(--border);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{width:30px;height:30px;background:var(--red);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;color:#fff;letter-spacing:.05em;}
+.brand-name{font-weight:600;font-size:15px;letter-spacing:-.01em;}
+.brand-sub{font-size:11px;color:var(--muted);}
+.htag{font-size:10px;color:var(--muted);background:var(--surface2);border:0.5px solid var(--border);border-radius:20px;padding:3px 10px;}
+
+/* ── TABS ── */
+.tab-bar{background:var(--surface);border-bottom:0.5px solid var(--border);display:flex;padding:0 28px;gap:0;overflow-x:auto;}
+.tab-btn{font-size:12px;font-weight:500;padding:12px 20px;border:none;background:none;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;letter-spacing:.02em;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--red);border-bottom-color:var(--red);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* ── LAYOUT ── */
+.page{max-width:1200px;margin:0 auto;padding:24px 24px 60px;}
+.grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:18px 20px;}
+.card-title{font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;padding-bottom:10px;border-bottom:0.5px solid var(--border);}
+.card-accent-red   {border-top:2px solid var(--red);}
+.card-accent-blue  {border-top:2px solid var(--blue);}
+.card-accent-green {border-top:2px solid var(--green);}
+.card-accent-purple{border-top:2px solid var(--purple);}
+
+/* ── KPI ── */
+.kpi{background:var(--surface2);border-radius:var(--r-md);padding:12px 14px;}
+.kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.kpi-val{font-size:24px;font-weight:500;line-height:1;}
+.kpi-sub{font-size:11px;color:var(--hint);margin-top:3px;}
+
+/* ── FORM ELEMENTS ── */
+.field{margin-bottom:16px;}
+.field-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.field-label{font-size:13px;color:var(--ink);}
+.field-val{font-size:12px;font-weight:500;color:var(--muted);}
+.field-note{font-size:11px;color:var(--hint);margin-top:2px;}
+input[type=range]{width:100%;height:4px;border-radius:2px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;background:var(--border);accent-color:var(--red);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--red);cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--red);cursor:pointer;border:none;}
+.track{background:var(--border);border-radius:3px;height:3px;margin-top:4px;}
+.fill{height:3px;border-radius:3px;transition:width .25s;}
+
+.sel-field{margin-bottom:16px;}
+.sel-label{font-size:13px;color:var(--ink);display:block;margin-bottom:5px;}
+select{width:100%;font-size:12px;padding:7px 10px;border-radius:var(--r-md);border:0.5px solid var(--border-md);background:var(--surface2);color:var(--ink);outline:none;cursor:pointer;}
+select:focus{border-color:var(--red);}
+
+.flag-field{margin-bottom:16px;}
+.flag-label{font-size:13px;color:var(--ink);margin-bottom:6px;}
+.flag-btns{display:flex;gap:6px;}
+.fbtn{font-size:12px;padding:4px 14px;border-radius:var(--r-md);border:0.5px solid var(--border-md);background:var(--surface2);color:var(--muted);cursor:pointer;transition:all .15s;}
+.fbtn.on{background:var(--green-bg);color:var(--green);border-color:var(--green);}
+.fbtn.off{background:var(--surface2);color:var(--muted);}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500;}
+.badge-red   {background:var(--red-bg);   color:var(--red);}
+.badge-amber {background:var(--amber-bg); color:var(--amber);}
+.badge-green {background:var(--green-bg); color:var(--green);}
+.badge-blue  {background:var(--blue-bg);  color:var(--blue);}
+.badge-purple{background:var(--purple-bg);color:var(--purple);}
+.badge-muted {background:var(--surface3); color:var(--muted);}
+
+/* ── BREAKDOWN BARS ── */
+.bk-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.bk-label{font-size:12px;color:var(--muted);flex:1;min-width:0;}
+.bk-wrap{width:80px;background:var(--border);border-radius:3px;height:5px;flex-shrink:0;}
+.bk-bar{height:5px;border-radius:3px;transition:width .3s;}
+.bk-val{font-size:11px;color:var(--hint);width:28px;text-align:right;flex-shrink:0;}
+
+/* ── REC BOX ── */
+.rec{margin-top:14px;padding:11px 14px;border-radius:var(--r-md);font-size:12px;line-height:1.6;border-left:3px solid;}
+.rec-a{background:var(--red-bg);   color:var(--red);   border-color:var(--red);}
+.rec-b{background:var(--amber-bg); color:var(--amber); border-color:var(--amber);}
+.rec-c{background:var(--surface2); color:var(--muted); border-color:var(--border);}
+.rec-note{font-size:10px;opacity:.75;margin-top:3px;}
+
+/* ── FORMULA BOX ── */
+.formula-box{background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--r-md);padding:14px 16px;margin-bottom:20px;font-family:'Courier New',monospace;font-size:12px;color:var(--muted);line-height:1.9;}
+.formula-box span.hl{color:var(--red);font-weight:600;}
+.formula-box span.hl-b{color:var(--blue);font-weight:600;}
+.formula-box span.hl-g{color:var(--green);font-weight:600;}
+
+/* ── CSS MATCH CARD ── */
+.css-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;}
+.css-card:hover{border-color:var(--border-md);}
+.css-card.best-match{border:2px solid var(--green);background:var(--green-bg);}
+.css-card.no-match{opacity:.5;}
+.css-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.css-name{font-weight:500;font-size:14px;}
+.css-score-ring{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;}
+.css-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.css-tag{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--surface2);color:var(--muted);}
+.css-bars{margin-top:10px;space-y:4px;}
+
+/* ── DASHBOARD ── */
+.engine-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px;}
+.engine-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;border-top:3px solid;}
+.e1-top{border-top-color:var(--red);}
+.e2-top{border-top-color:var(--blue);}
+.e3-top{border-top-color:var(--green);}
+.engine-num{font-size:10px;letter-spacing:.12em;margin-bottom:4px;}
+.engine-title{font-size:14px;font-weight:500;margin-bottom:4px;}
+.engine-sub{font-size:11px;color:var(--muted);}
+.engine-score{font-size:32px;font-weight:500;margin-top:8px;}
+
+.timeline{margin-top:8px;}
+.tl-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;}
+.tl-time{font-size:10px;color:var(--muted);width:50px;flex-shrink:0;padding-top:2px;}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.tl-body{flex:1;}
+.tl-title{font-size:12px;font-weight:500;}
+.tl-note{font-size:11px;color:var(--muted);}
+
+.info-note{padding:8px 12px;border-radius:var(--r-md);font-size:11px;line-height:1.6;margin-bottom:12px;}
+.in-blue{background:var(--blue-bg);border:0.5px solid var(--blue);color:var(--blue);}
+.in-amber{background:var(--amber-bg);border:0.5px solid var(--amber);color:var(--amber);}
+
+table.data-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+table.data-tbl th{padding:8px 10px;text-align:left;font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:0.5px solid var(--border);}
+table.data-tbl td{padding:9px 10px;border-bottom:0.5px solid var(--border);vertical-align:middle;}
+table.data-tbl tr:last-child td{border-bottom:none;}
+table.data-tbl tr:hover td{background:var(--surface2);}
+
+footer{border-top:0.5px solid var(--border);padding:16px 28px;text-align:center;font-size:11px;color:var(--hint);}
+
+@media(max-width:680px){
+  .grid-2,.grid-3,.grid-4,.engine-strip{grid-template-columns:1fr;}
+  .page{padding:16px 14px 40px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">QP</div>
+    <div>
+      <div class="brand-name">QuickPass</div>
+      <div class="brand-sub">Intelligence Platform</div>
+    </div>
+  </div>
+  <div class="htag">CS Matchmakers &nbsp;·&nbsp; Hackathon 2026</div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('priority')">Engine 01 — Priority Score</button>
+  <button class="tab-btn" onclick="switchTab('match')">Engine 02 — Matchmaking Score</button>
+  <button class="tab-btn" onclick="switchTab('dashboard')">Engine 03 — Dashboard &amp; Recommendations</button>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     TAB 1 — PRIORITY SCORE
+════════════════════════════════════════════════════════ -->
+<div class="tab-pane active" id="tab-priority">
+<div class="page">
+
+  <!-- Formula -->
+  <div class="formula-box">
+    <span class="hl">Priority Score P</span> = MIN(100, ROUND( <span class="hl-b">Σ(Wᵢ × Nᵢ)</span> × <span class="hl-g">M</span> × 100 ) + <span class="hl">E</span> )<br>
+    where &nbsp;<span class="hl-b">Nᵢ</span> = normalised input (0–1) &nbsp;·&nbsp; <span class="hl-b">Wᵢ</span> = weight (Σ=1.0) &nbsp;·&nbsp; <span class="hl-g">M</span> = deal type modifier &nbsp;·&nbsp; <span class="hl">E</span> = exec sponsor bonus (8 or 0)<br>
+    Tier A ≥ 75 &nbsp;·&nbsp; Tier B ≥ 50 &nbsp;·&nbsp; Tier C &lt; 50
+  </div>
+
+  <!-- KPI strip -->
+  <div class="grid-4" style="margin-bottom:20px;">
+    <div class="kpi"><div class="kpi-label">Priority score</div><div class="kpi-val" id="p-score" style="color:var(--red)">—</div><div class="kpi-sub">out of 100</div></div>
+    <div class="kpi"><div class="kpi-label">Tier</div><div class="kpi-val" id="p-tier" style="font-size:18px;padding-top:4px">—</div></div>
+    <div class="kpi"><div class="kpi-label">CSS level required</div><div class="kpi-val" id="p-css" style="font-size:14px;padding-top:6px">—</div></div>
+    <div class="kpi"><div class="kpi-label">Kick-off urgency</div><div class="kpi-val" id="p-urg" style="font-size:14px;padding-top:6px">—</div></div>
+  </div>
+
+  <!-- Percentile distribution panel -->
+  <div class="card" style="margin-bottom:20px;border-top:2px solid var(--purple);">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:0.5px solid var(--border);">
+      <div>
+        <div style="font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;">Score distribution &amp; percentile thresholds</div>
+        <div style="font-size:11px;color:var(--hint);margin-top:2px;">Based on 2-year simulated deal history (n=240). 40th / 60th / 80th percentile thresholds shown.</div>
+      </div>
+      <div id="p-percentile-badge" style="font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px;background:var(--purple-bg);color:var(--purple);">—</div>
+    </div>
+    <div style="position:relative;height:64px;margin-bottom:12px;" id="p-dist-chart"></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;" id="p-dist-stats"></div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Inputs -->
+    <div class="card card-accent-red">
+      <div class="card-title">Deal inputs</div>
+
+      <div class="field">
+        <div class="field-head"><span class="field-label">ARR</span><span class="field-val" id="p-s-arr">—</span></div>
+        <input type="range" min="0" max="100" step="1" value="68" id="p-arr" data-log data-lmin="10" data-lmax="3000">
+        <div class="field-note" id="p-c-arr"></div>
+        <div class="track"><div class="fill" id="p-f-arr" style="background:var(--blue)"></div></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="field-label">Total Cisco spend</span><span class="field-val" id="p-s-cisco">—</span></div>
+        <input type="range" min="0" max="100" step="1" value="71" id="p-cisco" data-log data-lmin="10" data-lmax="5000">
+        <div class="field-note" id="p-c-cisco"></div>
+        <div class="track"><div class="fill" id="p-f-cisco" style="background:var(--blue)"></div></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="field-label">Deal complexity (1–10)</span><span class="field-val" id="p-s-cpx">—</span></div>
+        <input type="range" min="1" max="10" step="0.5" value="8.5" id="p-cpx">
+        <div class="field-note" id="p-c-cpx"></div>
+        <div class="track"><div class="fill" id="p-f-cpx" style="background:var(--amber)"></div></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="field-label">Expansion potential</span><span class="field-val" id="p-s-exp">—</span></div>
+        <input type="range" min="0" max="100" step="1" value="77" id="p-exp" data-log data-lmin="10" data-lmax="5000">
+        <div class="field-note" id="p-c-exp"></div>
+        <div class="track"><div class="fill" id="p-f-exp" style="background:var(--green)"></div></div>
+      </div>
+
+      <div class="sel-field">
+        <label class="sel-label">Deal type</label>
+        <select id="p-dtype">
+          <option value="1.00">New logo (×1.00)</option>
+          <option value="1.12" selected>Competitive displacement (×1.12)</option>
+          <option value="0.95">Expansion (×0.95)</option>
+          <option value="0.90">Renewal (×0.90)</option>
+        </select>
+      </div>
+
+      <div class="sel-field">
+        <label class="sel-label">Compliance / regulatory level</label>
+        <select id="p-comp">
+          <option value="0">None</option>
+          <option value="0.3">Light — GDPR only</option>
+          <option value="0.6" selected>Standard — regulated industry</option>
+          <option value="1.0">Heavy — FS / Healthcare / Gov</option>
+        </select>
+      </div>
+
+      <div class="sel-field">
+        <label class="sel-label">Customer environment complexity</label>
+        <select id="p-env">
+          <option value="0.1">Simple — cloud-native</option>
+          <option value="0.5">Moderate — hybrid</option>
+          <option value="1.0" selected>Complex — on-prem + hybrid + 3+ integrations</option>
+        </select>
+      </div>
+
+      <div class="sel-field">
+        <label class="sel-label">Engagement commitment &amp; service tier</label>
+        <select id="p-eng">
+          <option value="1.0">Premier SLA + kick-off &lt;48hrs</option>
+          <option value="0.7" selected>Standard SLA + kick-off &lt;48hrs</option>
+          <option value="0.5">Premier SLA — no kick-off commitment</option>
+          <option value="0.2">Standard SLA — no kick-off commitment</option>
+          <option value="0.0">Unknown / not captured</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Risk flags + breakdown -->
+    <div class="card card-accent-red">
+      <div class="card-title">Risk flags &amp; score breakdown</div>
+
+      <div class="flag-field">
+        <div class="flag-label">Competitive displacement</div>
+        <div class="flag-btns">
+          <button class="fbtn on"  id="pf-disp-y" onclick="pSetFlag('disp',true)">Yes</button>
+          <button class="fbtn off" id="pf-disp-n" onclick="pSetFlag('disp',false)">No</button>
+        </div>
+        <div class="field-note" id="p-c-disp"></div>
+      </div>
+
+      <div class="flag-field">
+        <div class="flag-label">Executive sponsor &nbsp;<span style="font-size:10px;color:var(--hint)">(optional +8 pt bonus)</span></div>
+        <div class="flag-btns">
+          <button class="fbtn off" id="pf-exec-y" onclick="pSetFlag('exec',true)">Yes</button>
+          <button class="fbtn off" id="pf-exec-n" onclick="pSetFlag('exec',false)">No</button>
+          <button class="fbtn on"  id="pf-exec-u" onclick="pSetFlag('exec',null)">Unknown</button>
+        </div>
+        <div class="field-note" id="p-c-exec"></div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <div class="card-title">Score breakdown</div>
+        <div id="p-breakdown"></div>
+        <div id="p-rec"></div>
+      </div>
+
+      <div class="info-note in-blue" style="margin-top:16px;">
+        <strong>Weights:</strong> ARR 25% · Complexity 20% · Comp. disp. 12% · Cisco spend 10% · Expansion 8% · Engagement &amp; SLA 8% · Environment 7% · Compliance 6% · Exec sponsor +8 pts bonus
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     TAB 2 — MATCHMAKING SCORE
+════════════════════════════════════════════════════════ -->
+<div class="tab-pane" id="tab-match">
+<div class="page">
+
+  <div class="formula-box">
+    <span class="hl">Match%</span> = <span class="hl-b">Σ(Cⱼ × Sⱼ)</span> × <span class="hl-g">Availability_Guard</span> × <span class="hl-g">Region_Guard</span> × <span class="hl-g">Seniority_Gate</span><br>
+    where &nbsp;<span class="hl-b">Cⱼ</span> = criterion weight (Σ=1.0) &nbsp;·&nbsp; <span class="hl-b">Sⱼ</span> = fit score (0–1) &nbsp;·&nbsp; <span class="hl-b">cert score</span> = % of required tech stack covered by CSS certifications<br>
+    <span class="hl-g">Availability_Guard</span>: load &gt; 90% → ×0.0 &nbsp;·&nbsp; <span class="hl-g">Region_Guard</span>: overlap &lt; 2hrs → ×0.3 &nbsp;·&nbsp; <span class="hl-g">Seniority_Gate</span>: Tier A + disp + exec → Associate = ×0.0
+  </div>
+
+  <div class="grid-2">
+    <!-- Account requirements -->
+    <div class="card card-accent-blue">
+      <div class="card-title">Account requirements</div>
+
+      <div class="sel-field">
+        <label class="sel-label">Products required</label>
+        <select id="m-prod" onchange="runMatch()">
+          <option value="security">Security Suite only</option>
+          <option value="analytics">Analytics only</option>
+          <option value="both" selected>Security Suite + Analytics</option>
+          <option value="platform">Platform only</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="field-label">Required migrations / complexity</span><span class="field-val" id="m-s-mig">—</span></div>
+        <input type="range" min="0" max="10" step="1" value="4" id="m-mig">
+        <div class="field-note" id="m-c-mig">Minimum migrations the CSS must have completed</div>
+        <div class="track"><div class="fill" id="m-f-mig" style="background:var(--blue)"></div></div>
+      </div>
+
+      <div class="sel-field">
+        <label class="sel-label">Industry / sector</label>
+        <select id="m-sector" onchange="runMatch()">
+          <option value="fs" selected>Financial Services</option>
+          <option value="tech">Technology</option>
+          <option value="health">Healthcare</option>
+          <option value="retail">Retail</option>
+          <option value="gov">Government</option>
+          <option value="any">Any / not specified</option>
+        </select>
+      </div>
+
+      <div class="sel-field">
+        <label class="sel-label">Account region</label>
+        <select id="m-region" onchange="runMatch()">
+          <option value="apac" selected>APAC</option>
+          <option value="emea">EMEA</option>
+          <option value="americas">Americas</option>
+        </select>
+      </div>
+
+      <div class="sel-field">
+        <label class="sel-label">Account tier (from priority score)</label>
+        <select id="m-tier" onchange="runMatch()">
+          <option value="A" selected>Tier A</option>
+          <option value="B">Tier B</option>
+          <option value="C">Tier C</option>
+        </select>
+      </div>
+
+      <div class="flag-field">
+        <div class="flag-label">Competitive displacement</div>
+        <div class="flag-btns">
+          <button class="fbtn on"  id="mf-disp-y" onclick="mSetFlag('disp',true)">Yes</button>
+          <button class="fbtn off" id="mf-disp-n" onclick="mSetFlag('disp',false)">No</button>
+        </div>
+      </div>
+
+      <div class="flag-field">
+        <div class="flag-label">Executive sponsor present</div>
+        <div class="flag-btns">
+          <button class="fbtn on"  id="mf-exec-y" onclick="mSetFlag('exec',true)">Yes</button>
+          <button class="fbtn off" id="mf-exec-n" onclick="mSetFlag('exec',false)">No</button>
+        </div>
+      </div>
+
+      <div style="margin-top:4px;padding-top:14px;border-top:0.5px solid var(--border);">
+        <div style="font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">
+          Customer tech stack &nbsp;<span style="font-size:10px;color:var(--hint);text-transform:none;letter-spacing:0;">(optional — selects preferred CSS certifications)</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Cloud platform</div>
+        <div class="flag-btns" style="flex-wrap:wrap;gap:5px;margin-bottom:10px;" id="stack-cloud">
+          <button class="fbtn on"  data-cert="aws"   onclick="toggleCert(this)">AWS</button>
+          <button class="fbtn off" data-cert="azure" onclick="toggleCert(this)">Azure</button>
+          <button class="fbtn off" data-cert="gcp"   onclick="toggleCert(this)">GCP</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Identity &amp; access</div>
+        <div class="flag-btns" style="flex-wrap:wrap;gap:5px;margin-bottom:10px;">
+          <button class="fbtn off" data-cert="okta"     onclick="toggleCert(this)">Okta</button>
+          <button class="fbtn off" data-cert="cyberark" onclick="toggleCert(this)">CyberArk</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">SIEM / security tools</div>
+        <div class="flag-btns" style="flex-wrap:wrap;gap:5px;margin-bottom:10px;">
+          <button class="fbtn on"  data-cert="splunk" onclick="toggleCert(this)">Splunk</button>
+          <button class="fbtn off" data-cert="qradar" onclick="toggleCert(this)">QRadar</button>
+          <button class="fbtn off" data-cert="cissp"  onclick="toggleCert(this)">CISSP</button>
+          <button class="fbtn off" data-cert="cism"   onclick="toggleCert(this)">CISM</button>
+          <button class="fbtn off" data-cert="security_plus" onclick="toggleCert(this)">Security+</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Other integrations</div>
+        <div class="flag-btns" style="flex-wrap:wrap;gap:5px;margin-bottom:10px;">
+          <button class="fbtn off" data-cert="servicenow" onclick="toggleCert(this)">ServiceNow</button>
+          <button class="fbtn off" data-cert="tableau"    onclick="toggleCert(this)">Tableau</button>
+        </div>
+        <div id="cert-coverage-note" style="font-size:11px;color:var(--hint);margin-top:4px;"></div>
+      </div>
+
+      <div class="info-note in-blue" style="margin-top:8px;">
+        <strong>Weights:</strong> Product expertise 25% · Migration exp. 18% · Availability 15% · Sector exp. 12% · Region/timezone 10% · CSS seniority 10% · Tech stack cert match 10% (optional — zero if no stack provided)
+      </div>
+    </div>
+
+    <!-- CSS pool results -->
+    <div class="card card-accent-blue">
+      <div class="card-title">CSS specialist pool — match results</div>
+      <div id="m-results"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     TAB 3 — DASHBOARD
+════════════════════════════════════════════════════════ -->
+<div class="tab-pane" id="tab-dashboard">
+<div class="page">
+
+  <!-- Engine summary strip -->
+  <div class="engine-strip">
+    <div class="engine-card e1-top">
+      <div class="engine-num" style="color:var(--red)">ENGINE 01</div>
+      <div class="engine-title">Review &amp; Prioritize</div>
+      <div class="engine-sub">Booking analysis → Priority score</div>
+      <div class="engine-score" id="d-p-score" style="color:var(--red)">—</div>
+      <div style="margin-top:4px;" id="d-p-tier"></div>
+    </div>
+    <div class="engine-card e2-top">
+      <div class="engine-num" style="color:var(--blue)">ENGINE 02</div>
+      <div class="engine-title">Real-Time Matchmaking</div>
+      <div class="engine-sub">CSS pool scan → Best match</div>
+      <div class="engine-score" id="d-m-score" style="color:var(--blue)">—</div>
+      <div style="margin-top:4px;" id="d-m-css"></div>
+    </div>
+    <div class="engine-card e3-top">
+      <div class="engine-num" style="color:var(--green)">ENGINE 03</div>
+      <div class="engine-title">Continuous Optimization</div>
+      <div class="engine-sub">Pipeline + health → Always best fit</div>
+      <div class="engine-score" style="color:var(--green);font-size:20px;padding-top:6px;" id="d-e3-status">Monitoring</div>
+      <div style="margin-top:4px;" id="d-e3-sub"></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px;">
+    <!-- Customer data -->
+    <div class="card">
+      <div class="card-title">Customer data — NewDeal Inc</div>
+      <table class="data-tbl">
+        <tbody>
+          <tr><td style="color:var(--muted)">Company</td><td><strong>NewDeal Inc</strong></td></tr>
+          <tr><td style="color:var(--muted)">Industry</td><td>Financial Services</td></tr>
+          <tr><td style="color:var(--muted)">Region</td><td>APAC — Singapore</td></tr>
+          <tr><td style="color:var(--muted)">ARR</td><td id="d-arr">—</td></tr>
+          <tr><td style="color:var(--muted)">Products</td><td>Security Suite + Analytics Add-on</td></tr>
+          <tr><td style="color:var(--muted)">Deal type</td><td><span class="badge badge-red">Competitive displacement</span></td></tr>
+          <tr><td style="color:var(--muted)">Contract</td><td>24 months</td></tr>
+          <tr><td style="color:var(--muted)">Expansion potential</td><td id="d-exp">—</td></tr>
+          <tr><td style="color:var(--muted)">Complexity score</td><td id="d-cpx">—</td></tr>
+          <tr><td style="color:var(--muted)">Exec sponsor</td><td><span class="badge badge-amber">CTO engaged</span></td></tr>
+          <tr><td style="color:var(--muted)">Risk flag</td><td><span class="badge badge-red">Competitive displacement · first 90 days critical</span></td></tr>
+          <tr><td style="color:var(--muted)">Engagement commitment</td><td>Kick-off within 48hrs of close</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CSS match data -->
+    <div class="card">
+      <div class="card-title">Matched CSS — <span id="d-css-name" style="color:var(--green)">—</span></div>
+      <table class="data-tbl" id="d-css-table">
+        <tbody>
+          <tr><td style="color:var(--muted)">Name</td><td id="dc-name">—</td></tr>
+          <tr><td style="color:var(--muted)">Region</td><td id="dc-region">—</td></tr>
+          <tr><td style="color:var(--muted)">Current load</td><td id="dc-load">—</td></tr>
+          <tr><td style="color:var(--muted)">Expertise</td><td id="dc-expertise">—</td></tr>
+          <tr><td style="color:var(--muted)">Migrations completed</td><td id="dc-mig">—</td></tr>
+          <tr><td style="color:var(--muted)">FS sector deals</td><td id="dc-fs">—</td></tr>
+          <tr><td style="color:var(--muted)">Seniority</td><td id="dc-senior">—</td></tr>
+          <tr><td style="color:var(--muted)">Match confidence</td><td id="dc-conf" style="font-size:18px;font-weight:500;color:var(--green)">—</td></tr>
+          <tr><td style="color:var(--muted)">Time to match</td><td id="dc-time">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Event timeline -->
+    <div class="card">
+      <div class="card-title">Match event timeline</div>
+      <div class="timeline">
+        <div class="tl-row"><div class="tl-time">T+0:00</div><div class="tl-dot" style="background:var(--muted)"></div><div class="tl-body"><div class="tl-title">Booking data ingested</div><div class="tl-note">Security Suite + Analytics booking read. Migration flag, engagement commitments, Sales notes captured.</div></div></div>
+        <div class="tl-row"><div class="tl-time">T+0:45</div><div class="tl-dot" style="background:var(--red)"></div><div class="tl-body"><div class="tl-title">Priority score generated</div><div class="tl-note" id="tl-score-note">Score: — · Tier — · Reason: high-complexity security migration, competitive displacement, CTO sponsor.</div></div></div>
+        <div class="tl-row"><div class="tl-time">T+1:20</div><div class="tl-dot" style="background:var(--blue)"></div><div class="tl-body"><div class="tl-title" id="tl-match-title">CSS identified</div><div class="tl-note" id="tl-match-note">Scanning specialist pool…</div></div></div>
+        <div class="tl-row"><div class="tl-time">T+2:00</div><div class="tl-dot" style="background:var(--blue)"></div><div class="tl-body"><div class="tl-title">Assignment confirmed · full brief delivered</div><div class="tl-note">ARR, deal context, migration scope, engagement commitments, competitive notes, 90-day plan outline.</div></div></div>
+        <div class="tl-row"><div class="tl-time">T+18hrs</div><div class="tl-dot" style="background:var(--green)"></div><div class="tl-body"><div class="tl-title">Kick-off call — engagement commitment met ✓</div><div class="tl-note">CSS reaches out within 48hr window. Customer receives expert who knows their story. First impression: exceptional.</div></div></div>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="card">
+      <div class="card-title">Engine 03 — recommendations &amp; pipeline signals</div>
+      <div id="d-recs"></div>
+
+      <div style="margin-top:20px;">
+        <div class="card-title">Why not the others?</div>
+        <div id="d-why-not"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<footer>QuickPass &nbsp;·&nbsp; CS Matchmakers &nbsp;·&nbsp; Hackathon 2026 &nbsp;·&nbsp; The right resource for every customer.</footer>
+
+
+<script>
+/* ════════════════════════════════════════════════════
+   SHARED CONFIG
+════════════════════════════════════════════════════ */
+const P_W = { arr:.25, cisco:.10, cpx:.20, exp:.08, comp:.06, env:.07, disp:.12, eng:.08 };
+const EXEC_BONUS = 8;
+const M_W = { prod:.25, mig:.18, sector:.12, avail:.15, region:.10, senior:.10, cert:.10 };
+
+const CSS_POOL = [
+  { name:"Aiko N.",   region:"apac",     load:43, expertise:["security","analytics"],   mig:5, fs:4, tech:1, health:0, senior:"principal", lang:"EN/JP",
+    certs:["aws","okta","splunk","cissp","security_plus"] },
+  { name:"Sarah K.",  region:"americas", load:96, expertise:["security"],               mig:2, fs:1, tech:3, health:0, senior:"senior",    lang:"EN",
+    certs:["azure","splunk","security_plus","servicenow"] },
+  { name:"James T.",  region:"emea",     load:74, expertise:["security","analytics"],   mig:3, fs:2, tech:2, health:1, senior:"senior",    lang:"EN/FR",
+    certs:["aws","azure","okta","cism","qradar"] },
+  { name:"Priya M.",  region:"apac",     load:58, expertise:["analytics","platform"],   mig:1, fs:0, tech:4, health:1, senior:"mid",       lang:"EN",
+    certs:["gcp","aws","servicenow","tableau"] },
+  { name:"Marcus L.", region:"emea",     load:62, expertise:["security"],               mig:4, fs:1, tech:2, health:0, senior:"senior",    lang:"EN/DE",
+    certs:["azure","cyberark","splunk","cissp","security_plus"] },
+  { name:"David R.",  region:"americas", load:51, expertise:["analytics","platform"],   mig:2, fs:0, tech:3, health:2, senior:"mid",       lang:"EN",
+    certs:["aws","gcp","tableau","servicenow","okta"] },
+];
+
+// Tech stack domain tags — maps cert IDs to display labels and domains
+const CERT_META = {
+  aws:          { label:"AWS",        domain:"cloud"    },
+  azure:        { label:"Azure",      domain:"cloud"    },
+  gcp:          { label:"GCP",        domain:"cloud"    },
+  okta:         { label:"Okta",       domain:"identity" },
+  cyberark:     { label:"CyberArk",   domain:"identity" },
+  splunk:       { label:"Splunk",     domain:"siem"     },
+  qradar:       { label:"QRadar",     domain:"siem"     },
+  cissp:        { label:"CISSP",      domain:"security" },
+  cism:         { label:"CISM",       domain:"security" },
+  security_plus:{ label:"Security+",  domain:"security" },
+  servicenow:   { label:"ServiceNow", domain:"itsm"     },
+  tableau:      { label:"Tableau",    domain:"bi"       },
+};
+
+/* ── Helpers ── */
+const fmt  = v => v>=1000 ? '$'+(v/1000).toFixed(1)+'M' : '$'+Math.round(v)+'K';
+const pct  = v => Math.round(v)+'%';
+function logV(el){
+  const mn=parseFloat(el.dataset.lmin), mx=parseFloat(el.dataset.lmax), t=el.value/100;
+  return Math.round(Math.pow(10, Math.log10(mn)+t*(Math.log10(mx)-Math.log10(mn))));
+}
+
+/* ════════════════════════════════════════════════════
+   ENGINE 01 — PRIORITY SCORE
+════════════════════════════════════════════════════ */
+const pFlags = { disp:true, exec:null };
+
+function pSetFlag(k,v){
+  pFlags[k]=v;
+  if(k==='exec'){
+    document.getElementById('pf-exec-y').className='fbtn '+(v===true?'on':'off');
+    document.getElementById('pf-exec-n').className='fbtn '+(v===false?'on':'off');
+    document.getElementById('pf-exec-u').className='fbtn '+(v===null?'on':'off');
+  } else {
+    document.getElementById('pf-'+k+'-y').className='fbtn '+(v?'on':'off');
+    document.getElementById('pf-'+k+'-n').className='fbtn '+(!v?'on':'off');
+  }
+  calcPriority();
+}
+
+function calcPriority(){
+  const arr   = logV(document.getElementById('p-arr'));
+  const cisco = logV(document.getElementById('p-cisco'));
+  const cpx   = +document.getElementById('p-cpx').value;
+  const exp   = logV(document.getElementById('p-exp'));
+  const comp  = +document.getElementById('p-comp').value;
+  const env   = +document.getElementById('p-env').value;
+  const mod   = +document.getElementById('p-dtype').value;
+  const eng   = +document.getElementById('p-eng').value;
+
+  const n = {
+    arr:  arr/3000, cisco:cisco/5000, cpx:cpx/10, exp:exp/5000,
+    comp, env, disp:pFlags.disp?1:0, eng,
+  };
+  const raw   = Object.keys(P_W).reduce((s,k)=>s+P_W[k]*n[k],0);
+  const bonus = pFlags.exec===true?EXEC_BONUS:0;
+  const score = Math.min(100,Math.round(raw*mod*100)+bonus);
+  const tier  = score>=75?'A':score>=50?'B':'C';
+  const cssLv = (score>=75||pFlags.exec===true||pFlags.disp)?'Senior / Principal':score>=50?'Mid-level':'Associate';
+  const urg   = eng>=0.7?'< 48 hours':eng>=0.5?'Premier SLA':score>=75?'< 72 hours':'Standard';
+  const col   = tier==='A'?'var(--red)':tier==='B'?'var(--amber)':'var(--muted)';
+
+  document.getElementById('p-score').textContent=score;
+  document.getElementById('p-score').style.color=col;
+  document.getElementById('p-tier').innerHTML=`<span class="badge badge-${tier==='A'?'red':tier==='B'?'amber':'muted'}">${tier}</span>`;
+  document.getElementById('p-css').textContent=cssLv;
+  document.getElementById('p-urg').textContent=urg;
+
+  document.getElementById('p-s-arr').textContent=fmt(arr);
+  document.getElementById('p-s-cisco').textContent=fmt(cisco);
+  document.getElementById('p-s-cpx').textContent=cpx.toFixed(1)+' / 10';
+  document.getElementById('p-s-exp').textContent=fmt(exp);
+
+  const setBar=(id,v)=>{const e=document.getElementById(id);if(e)e.style.width=Math.round(v*100)+'%';};
+  setBar('p-f-arr',n.arr);setBar('p-f-cisco',n.cisco);setBar('p-f-cpx',n.cpx);setBar('p-f-exp',n.exp);
+
+  const pts=k=>Math.round(P_W[k]*n[k]*mod*100);
+  document.getElementById('p-c-arr').textContent=`Contribution: ${pts('arr')} pts`;
+  document.getElementById('p-c-cisco').textContent=`Contribution: ${pts('cisco')} pts`;
+  document.getElementById('p-c-cpx').textContent=`Contribution: ${pts('cpx')} pts`;
+  document.getElementById('p-c-exp').textContent=`Contribution: ${pts('exp')} pts`;
+  document.getElementById('p-c-disp').textContent=pFlags.disp?`Applied — +${pts('disp')} pts`:'Not applied';
+  document.getElementById('p-c-exec').textContent=pFlags.exec===true?`Bonus applied — +${EXEC_BONUS} pts`:pFlags.exec===false?'Not present':'Unknown — not applied';
+
+  const rows=[
+    {l:'ARR / product spend',  v:pts('arr'),   m:Math.round(P_W.arr*100)},
+    {l:'Deal complexity',       v:pts('cpx'),   m:Math.round(P_W.cpx*100)},
+    {l:'Competitive disp.',     v:pts('disp'),  m:Math.round(P_W.disp*100)},
+    {l:'Cisco spend',           v:pts('cisco'), m:Math.round(P_W.cisco*100)},
+    {l:'Exec sponsor (bonus)',  v:bonus,        m:EXEC_BONUS},
+    {l:'Expansion potential',   v:pts('exp'),   m:Math.round(P_W.exp*100)},
+    {l:'Environment',           v:pts('env'),   m:Math.round(P_W.env*100)},
+    {l:'Compliance',            v:pts('comp'),  m:Math.round(P_W.comp*100)},
+    {l:'Engagement &amp; SLA',  v:pts('eng'),   m:Math.round(P_W.eng*100)},
+  ].sort((a,b)=>b.v-a.v);
+
+  document.getElementById('p-breakdown').innerHTML=rows.map(r=>`
+    <div class="bk-row">
+      <span class="bk-label">${r.l}</span>
+      <div class="bk-wrap"><div class="bk-bar" style="width:${r.m>0?Math.round((r.v/r.m)*100):0}%;background:var(--red)"></div></div>
+      <span class="bk-val">${r.v}</span>
+    </div>`).join('');
+
+  const modPct=Math.round((mod-1)*100);
+  const modNote=modPct!==0?`${modPct>0?'+':''}${modPct}% deal type modifier applied.`:'';
+  const rec=tier==='A'
+    ?`Tier A — assign ${cssLv} CSS immediately${eng>=0.7?', kick-off within 48 hrs':eng>=0.5?', Premier SLA active':''}. ${pFlags.disp?'Competitive displacement: first 90 days critical. ':''}${pFlags.exec===true?'Executive sponsor engaged — CSS must be senior-ready.':''}`
+    :tier==='B'?`Tier B — assign ${cssLv} CSS within standard window. Monitor expansion signals.`
+    :`Tier C — eligible for digital-touch or partner routing.`;
+
+  document.getElementById('p-rec').innerHTML=
+    `<div class="rec rec-${tier.toLowerCase()}">${rec}${modNote?`<div class="rec-note">${modNote}</div>`:''}</div>`;
+
+  // Push to dashboard
+  updateDashboard(score, tier, arr, exp, cpx);
+  renderDistribution(score);
+  return { score, tier, cssLv, urg };
+}
+
+/* ── Percentile distribution renderer ── */
+// Simulated 2-year deal score distribution (240 deals)
+// Generated from realistic deal mix: 30% new logo, 25% displacement, 25% expansion, 20% renewal
+const HIST_SCORES = (()=>{
+  const seed=[8,12,15,18,20,22,24,25,26,28,29,30,31,32,33,34,35,36,37,38,38,39,40,40,41,41,42,42,43,43,44,44,45,45,46,46,46,47,47,47,48,48,48,49,49,49,50,50,50,51,51,51,52,52,52,53,53,53,54,54,54,54,55,55,55,55,56,56,56,56,57,57,57,57,58,58,58,58,59,59,59,59,60,60,60,60,61,61,61,61,62,62,62,62,63,63,63,63,64,64,64,64,64,65,65,65,65,65,66,66,66,66,67,67,67,67,68,68,68,68,69,69,69,70,70,70,71,71,71,72,72,73,73,74,74,75,75,75,76,76,76,77,77,77,78,78,78,79,79,79,80,80,81,81,82,82,83,83,84,84,85,85,86,86,87,88,88,89,89,90,90,91,92,92,93,93,94,95,95,96,97,97,98,99,100];
+  return seed;
+})();
+
+function percentile(arr, p){ const i=Math.floor(p/100*(arr.length-1)); return arr[i]; }
+const P40=percentile(HIST_SCORES,40), P60=percentile(HIST_SCORES,60), P80=percentile(HIST_SCORES,80);
+
+function renderDistribution(currentScore){
+  // Build 20-bucket histogram
+  const buckets=new Array(20).fill(0);
+  HIST_SCORES.forEach(s=>{ const b=Math.min(19,Math.floor(s/5)); buckets[b]++; });
+  const maxB=Math.max(...buckets);
+
+  const chartEl=document.getElementById('p-dist-chart');
+  if(!chartEl) return;
+
+  const colors = buckets.map((_,i)=>{
+    const midScore=(i+0.5)*5;
+    if(midScore>P80) return 'var(--red)';
+    if(midScore>P60) return 'var(--amber)';
+    if(midScore>P40) return 'var(--blue)';
+    return 'var(--surface3)';
+  });
+
+  chartEl.innerHTML=`<div style="display:flex;align-items:flex-end;gap:2px;height:100%;position:relative;">
+    ${buckets.map((b,i)=>{
+      const midScore=(i+0.5)*5;
+      const h=Math.round((b/maxB)*100);
+      const isCurrent=currentScore>=i*5 && currentScore<(i+1)*5;
+      return `<div style="flex:1;height:${h}%;background:${isCurrent?'var(--purple)':colors[i]};border-radius:2px 2px 0 0;position:relative;transition:height .3s;" title="${i*5}–${(i+1)*5}: ${b} deals"></div>`;
+    }).join('')}
+    <div style="position:absolute;bottom:0;left:0;right:0;border-top:0.5px dashed var(--border);"></div>
+    ${[P40,P60,P80].map((p,pi)=>{
+      const left=Math.round((p/100)*100);
+      const cols=['var(--blue)','var(--amber)','var(--red)'];
+      const labs=['P40','P60','P80'];
+      return `<div style="position:absolute;bottom:0;top:0;left:${left}%;width:1px;background:${cols[pi]};opacity:0.6;">
+        <span style="position:absolute;top:-18px;left:2px;font-size:9px;color:${cols[pi]};white-space:nowrap;">${labs[pi]}=${p}</span>
+      </div>`;
+    }).join('')}
+    <div style="position:absolute;bottom:0;top:0;left:${Math.round((currentScore/100)*100)}%;width:2px;background:var(--purple);border-radius:1px;">
+      <span style="position:absolute;top:-18px;left:3px;font-size:9px;color:var(--purple);white-space:nowrap;font-weight:600;">▲${currentScore}</span>
+    </div>
+  </div>`;
+
+  // Stats row
+  const below=HIST_SCORES.filter(s=>s<=currentScore).length;
+  const pctRank=Math.round((below/HIST_SCORES.length)*100);
+  const dynTier=currentScore>=P80?'A (dynamic)':currentScore>=P60?'B (dynamic)':'C (dynamic)';
+  const dynCol=currentScore>=P80?'var(--red)':currentScore>=P60?'var(--amber)':'var(--muted)';
+
+  document.getElementById('p-dist-stats').innerHTML=`
+    <div class="kpi"><div class="kpi-label">Percentile rank</div><div class="kpi-val" style="font-size:18px;color:var(--purple)">${pctRank}th</div></div>
+    <div class="kpi"><div class="kpi-label">Dynamic tier</div><div class="kpi-val" style="font-size:14px;padding-top:4px;color:${dynCol}">${dynTier}</div></div>
+    <div class="kpi"><div class="kpi-label">P40 / P60 / P80</div><div class="kpi-val" style="font-size:14px;padding-top:4px;">${P40} / ${P60} / ${P80}</div></div>
+    <div class="kpi"><div class="kpi-label">Fixed vs dynamic tier</div><div class="kpi-val" style="font-size:12px;padding-top:4px;color:var(--hint);">${currentScore>=75?'A':currentScore>=50?'B':'C'} fixed → ${dynTier.split(' ')[0]} dynamic</div></div>`;
+
+  const badge=document.getElementById('p-percentile-badge');
+  if(badge){ badge.textContent=`${pctRank}th percentile · ${dynTier}`; badge.style.color=dynCol; badge.style.background=currentScore>=P80?'var(--red-bg)':currentScore>=P60?'var(--amber-bg)':'var(--surface2)'; }
+}
+
+
+/* ════════════════════════════════════════════════════
+   ENGINE 02 — MATCHMAKING SCORE
+════════════════════════════════════════════════════ */
+const mFlags = { disp:true, exec:true };
+
+function mSetFlag(k,v){
+  mFlags[k]=v;
+  document.getElementById('mf-'+k+'-y').className='fbtn '+(v?'on':'off');
+  document.getElementById('mf-'+k+'-n').className='fbtn '+(!v?'on':'off');
+  runMatch();
+}
+
+// Timezone overlap hours between CSS region and account region
+const TZ_OVERLAP = {
+  apac:     { apac:8, emea:2, americas:1 },
+  emea:     { apac:2, emea:8, americas:3 },
+  americas: { apac:1, emea:3, americas:8 },
+};
+
+const SENIOR_RANK = { principal:1.0, senior:0.8, mid:0.5, associate:0.2 };
+
+function getSelectedCerts(){
+  return [...document.querySelectorAll('[data-cert].on')].map(b=>b.dataset.cert);
+}
+
+function toggleCert(btn){
+  btn.className = btn.className.includes('on') ? 'fbtn off' : 'fbtn on';
+  runMatch();
+}
+
+function matchScore(css, req){
+  // Product expertise fit
+  const reqProds = req.prod==='both'?['security','analytics']:[req.prod];
+  const prodMatch = reqProds.filter(p=>css.expertise.includes(p)).length / reqProds.length;
+
+  // Migration experience — full score if meets requirement, partial if below
+  const migFit = css.mig >= req.mig ? 1.0 : css.mig / Math.max(req.mig,1);
+
+  // Sector experience
+  const sectorMap = { fs:css.fs, tech:css.tech, health:css.health, retail:0, gov:0, any:1 };
+  const sectorRaw = sectorMap[req.sector]||0;
+  const sectorFit = req.sector==='any' ? 1.0 : Math.min(sectorRaw,5)/5;
+
+  // Availability (inverted load)
+  const avail = 1 - (css.load/100);
+
+  // Tech stack cert match (optional — zero weight if no certs selected)
+  const reqCerts = req.certs || [];
+  const certFit = reqCerts.length===0 ? 0 :
+    reqCerts.filter(c=>css.certs.includes(c)).length / reqCerts.length;
+  const certWeight = reqCerts.length===0 ? 0 : M_W.cert;
+  // Redistribute cert weight to prod if no certs selected
+  const prodWeight = M_W.prod + (reqCerts.length===0 ? M_W.cert : 0);
+
+  // Region / timezone overlap
+  const overlap = TZ_OVERLAP[css.region]?.[req.region] || 0;
+  const regionFit = Math.min(overlap,8)/8;
+
+  // Seniority fit
+  const seniorFit = SENIOR_RANK[css.senior]||0.2;
+
+  // Base score — cert weight redistributes to product if no stack provided
+  let base =
+    prodWeight * prodMatch  +
+    M_W.mig    * migFit     +
+    M_W.sector * sectorFit  +
+    M_W.avail  * avail      +
+    M_W.region * regionFit  +
+    M_W.senior * seniorFit  +
+    certWeight * certFit;
+
+  // Hard guards
+  let guard = 1.0;
+  if(css.load > 90)                                                     guard *= 0.0;  // overloaded
+  if(overlap < 2)                                                       guard *= 0.3;  // timezone mismatch
+  if(req.tier==='A' && req.disp && req.exec && css.senior==='associate') guard *= 0.0; // seniority gate
+
+  const final = Math.round(base * guard * 100);
+
+  return {
+    score: final,
+    prodMatch, migFit, sectorFit, avail, regionFit, seniorFit,
+    guard,
+    certFit, reqCerts,
+    reasons: [
+      { l:'Product expertise',    v:Math.round(prodMatch*100) },
+      { l:'Migration experience', v:Math.round(migFit*100)    },
+      { l:'Availability',         v:Math.round(avail*100)     },
+      { l:'Sector experience',    v:Math.round(sectorFit*100) },
+      { l:'Region / timezone',    v:Math.round(regionFit*100) },
+      { l:'CSS seniority',        v:Math.round(seniorFit*100) },
+      ...(reqCerts.length>0?[{ l:'Tech stack cert match', v:Math.round(certFit*100) }]:[]),
+    ],
+    guardNote: css.load>90?'⚠ Overloaded — guard applied':overlap<2?'⚠ Timezone mismatch — guard applied':'',
+  };
+}
+
+function runMatch(){
+  const selCerts = getSelectedCerts();
+  const req = {
+    prod:   document.getElementById('m-prod').value,
+    mig:    +document.getElementById('m-mig').value,
+    sector: document.getElementById('m-sector').value,
+    region: document.getElementById('m-region').value,
+    tier:   document.getElementById('m-tier').value,
+    disp:   mFlags.disp,
+    exec:   mFlags.exec,
+    certs:  selCerts,
+  };
+
+  // Show cert coverage note
+  const noteEl = document.getElementById('cert-coverage-note');
+  if(noteEl){
+    if(selCerts.length===0){ noteEl.textContent='No tech stack specified — cert matching not applied.'; }
+    else { noteEl.textContent=`${selCerts.length} stack requirement${selCerts.length>1?'s':''} selected — CSS cert coverage scored at 10% weight.`; }
+  }
+
+  document.getElementById('m-s-mig').textContent = req.mig + ' migrations min';
+  document.getElementById('m-f-mig').style.width = (req.mig/10*100)+'%';
+  document.getElementById('m-c-mig').textContent = req.mig===0?'No minimum':'Minimum '+req.mig+' migration(s) required';
+
+  const results = CSS_POOL
+    .map(css=>({ css, result:matchScore(css,req) }))
+    .sort((a,b)=>b.result.score-a.result.score);
+
+  const best = results[0];
+
+  const scoreColor = s => s>=80?'var(--green)':s>=55?'var(--amber)':'var(--red)';
+  const ringBg     = s => s>=80?'var(--green-bg)':s>=55?'var(--amber-bg)':'var(--red-bg)';
+
+  document.getElementById('m-results').innerHTML = results.map((r,i)=>{
+    const {css,result} = r;
+    const isB = i===0 && result.score>0;
+    const isN = result.score===0;
+    return `
+    <div class="css-card ${isB?'best-match':''} ${isN?'no-match':''}">
+      <div class="css-meta">
+        <div>
+          <div class="css-name">${css.name} ${isB?'<span class="badge badge-green" style="font-size:10px;margin-left:6px">Best match</span>':''}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${css.region.toUpperCase()} · ${css.senior.charAt(0).toUpperCase()+css.senior.slice(1)} · Load: ${css.load}%</div>
+          ${result.guardNote?`<div style="font-size:10px;color:var(--red);margin-top:2px;">${result.guardNote}</div>`:''}
+        </div>
+        <div class="css-score-ring" style="background:${ringBg(result.score)};color:${scoreColor(result.score)};">
+          ${result.score}%
+        </div>
+      </div>
+      <div class="css-tags">
+        ${css.expertise.map(e=>`<span class="css-tag" style="background:var(--blue-bg);color:var(--blue)">${e}</span>`).join('')}
+        ${css.certs.map(c=>{
+          const meta=CERT_META[c]||{label:c,domain:'other'};
+          const certSelected=req.certs.includes(c);
+          const bg=certSelected?'var(--green-bg)':'var(--surface2)';
+          const col=certSelected?'var(--green)':'var(--muted)';
+          return `<span class="css-tag" style="background:${bg};color:${col};border:0.5px solid ${certSelected?'var(--green)':'transparent'}">${meta.label}${certSelected?' ✓':''}</span>`;
+        }).join('')}
+        <span class="css-tag">${css.mig} migrations</span>
+        <span class="css-tag">FS: ${css.fs} deals</span>
+        <span class="css-tag">${css.lang}</span>
+      </div>
+      <div class="css-bars" style="margin-top:10px;">
+        ${result.reasons.map(rr=>`
+          <div class="bk-row">
+            <span class="bk-label">${rr.l}</span>
+            <div class="bk-wrap"><div class="bk-bar" style="width:${rr.v}%;background:${scoreColor(rr.v)}"></div></div>
+            <span class="bk-val">${rr.v}%</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Push best match to dashboard
+  updateDashboardMatch(best.css, best.result);
+}
+
+
+/* ════════════════════════════════════════════════════
+   ENGINE 03 — DASHBOARD
+════════════════════════════════════════════════════ */
+function updateDashboard(score, tier, arr, exp, cpx){
+  document.getElementById('d-p-score').textContent=score;
+  document.getElementById('d-p-tier').innerHTML=`<span class="badge badge-${tier==='A'?'red':tier==='B'?'amber':'muted'}">${tier}</span>`;
+  document.getElementById('d-arr').textContent=fmt(arr);
+  document.getElementById('d-exp').innerHTML=`${fmt(exp)} <span class="badge badge-green" style="font-size:10px">High potential</span>`;
+  document.getElementById('d-cpx').innerHTML=`${cpx.toFixed(1)} / 10 <span class="badge badge-red" style="font-size:10px">High</span>`;
+  document.getElementById('tl-score-note').textContent=`Score: ${score}/100 · Tier ${tier} · Reason: high-complexity security migration, competitive displacement, CTO sponsor.`;
+
+  // E3 pipeline signals
+  document.getElementById('d-e3-status').textContent='3 alerts';
+  document.getElementById('d-e3-sub').innerHTML='<span class="badge badge-amber">Q3 APAC pipeline at risk</span>';
+
+  document.getElementById('d-recs').innerHTML=`
+    <div class="rec rec-a" style="margin-bottom:8px;">
+      <strong>Immediate:</strong> Assign best-match CSS now. Kick-off commitment: within 48hrs. Deliver full brief at assignment.
+    </div>
+    <div class="rec rec-b" style="margin-bottom:8px;">
+      <strong>Q3 pipeline alert:</strong> 3 enterprise deals closing in APAC — BankCorp Asia ($1.1M), Meridian Group ($640K), FortisHealth ($280K). Pre-match capacity now. Projected APAC CSS utilisation: 85% by August.
+    </div>
+    <div class="rec rec-b" style="margin-bottom:8px;">
+      <strong>Renewal watch:</strong> Acme Corp ($2.4M ARR) renewing Q3 2026. Health score trending down. Sarah K. at 96% load — review match before renewal window.
+    </div>
+    <div class="rec" style="background:var(--surface2);color:var(--muted);border-color:var(--border);">
+      <strong>Optimization:</strong> 3 sub-$75K accounts eligible for digital-touch routing. ~54hrs recoverable across APAC CSS pool if routed.
+    </div>`;
+}
+
+function updateDashboardMatch(css, result){
+  if(!css) return;
+  document.getElementById('d-m-score').textContent=result.score+'%';
+  document.getElementById('d-m-css').innerHTML=`<span class="badge badge-green">${css.name}</span>`;
+  document.getElementById('d-css-name').textContent=css.name;
+  document.getElementById('dc-name').textContent=css.name;
+  document.getElementById('dc-region').textContent=css.region.toUpperCase();
+  document.getElementById('dc-load').innerHTML=`<span style="color:${css.load>=90?'var(--red)':css.load>=75?'var(--amber)':'var(--green)'}">${css.load}%</span>`;
+  document.getElementById('dc-expertise').textContent=css.expertise.join(', ');
+  document.getElementById('dc-mig').textContent=css.mig+' completed';
+  document.getElementById('dc-fs').textContent=css.fs+' FS competitive displacement deals — all renewed';
+  document.getElementById('dc-senior').innerHTML=`<span class="badge badge-blue">${css.senior.charAt(0).toUpperCase()+css.senior.slice(1)}</span>`;
+  document.getElementById('dc-conf').textContent=result.score+'%';
+  document.getElementById('dc-time').textContent='1 min 47 sec';
+  document.getElementById('tl-match-title').textContent=`${css.name} identified — ${result.score}% confidence`;
+  document.getElementById('tl-match-note').textContent=`${css.mig} migrations ✓  ·  ${css.expertise.join(' + ')} certified ✓  ·  ${css.region.toUpperCase()} timezone ✓  ·  ${css.load}% load ✓`;
+
+  // Why not the others
+  const selCerts = getSelectedCerts();
+  const req = {
+    prod:   document.getElementById('m-prod').value,
+    mig:    +document.getElementById('m-mig').value,
+    sector: document.getElementById('m-sector').value,
+    region: document.getElementById('m-region').value,
+    tier:   document.getElementById('m-tier').value,
+    disp:   mFlags.disp,
+    exec:   mFlags.exec,
+    certs:  selCerts,
+  };
+
+  // Show cert coverage note
+  const noteEl = document.getElementById('cert-coverage-note');
+  if(noteEl){
+    if(selCerts.length===0){ noteEl.textContent='No tech stack specified — cert matching not applied.'; }
+    else { noteEl.textContent=`${selCerts.length} stack requirement${selCerts.length>1?'s':''} selected — CSS cert coverage scored at 10% weight.`; }
+  }
+  const others = CSS_POOL
+    .filter(c=>c.name!==css.name)
+    .map(c=>({ c, r:matchScore(c,req) }))
+    .sort((a,b)=>b.r.score-a.r.score)
+    .slice(0,3);
+
+  document.getElementById('d-why-not').innerHTML=others.map(({c,r})=>{
+    const reasons=[];
+    if(c.load>90) reasons.push('overloaded ('+c.load+'% load)');
+    if((TZ_OVERLAP[c.region]?.[req.region]||0)<2) reasons.push('timezone mismatch');
+    if(!req.prod.split(',').every(p=>c.expertise.includes(p))) reasons.push('missing product expertise');
+    if(c.mig<req.mig) reasons.push('insufficient migration experience');
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border);">
+      <div>
+        <span style="font-size:13px;font-weight:500;">${c.name}</span>
+        <span style="font-size:11px;color:var(--muted);margin-left:8px;">${c.region.toUpperCase()} · ${c.load}% load</span>
+        ${reasons.length?`<div style="font-size:11px;color:var(--red);margin-top:2px;">✗ ${reasons.join(' · ')}</div>`:''}
+      </div>
+      <span class="badge badge-muted">${r.score}%</span>
+    </div>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════════════════
+   TAB SWITCHING
+════════════════════════════════════════════════════ */
+function switchTab(id){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+/* ════════════════════════════════════════════════════
+   EVENT WIRING + INIT
+════════════════════════════════════════════════════ */
+document.querySelectorAll('#tab-priority input[type=range], #tab-priority select').forEach(el=>{
+  el.addEventListener('input', calcPriority);
+});
+document.querySelectorAll('#tab-match input[type=range], #tab-match select').forEach(el=>{
+  el.addEventListener('input', runMatch);
+});
+
+// Init
+calcPriority();
+runMatch();
+</script>
+</body>
+</html>
